@@ -5,5 +5,5 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "caixa-db"
-database_id = "COLE_AQUI_O_ID_DO_D1"
+database_id = "42de42d7-02c9-42fb-ac16-124fdc193669"
 migrations_dir = "migrations"
