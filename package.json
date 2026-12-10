@@ -1,0 +1,13 @@
+{
+  "name": "caixa-da-turma",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev",
+    "db:local": "wrangler d1 migrations apply caixa-db --local",
+    "db:remoto": "wrangler d1 migrations apply caixa-db --remote",
+    "deploy": "wrangler pages deploy --branch production"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

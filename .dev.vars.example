@@ -1,0 +1,2 @@
+# Chave de configuração: pedida só no primeiro acesso, pra criar a conta de administrador.
+ADMIN_PASSWORD=troque-esta-chave

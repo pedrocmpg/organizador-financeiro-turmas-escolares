@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caixa da turma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="css">
+/* VOICE everyday money tool for a class treasurer
+   IDEA the treasurer's school notebook: blue cover with a white label, ruled page, red margin
+   PICTURE the ledger itself, students x months, paid months stamped in blue ink, debts in red
+   COLOUR cover blue band, white ruled page, red for what is owed
+   TYPE Kalam for the title and the balance, Figtree for everything else
+   LAYOUT laptop: cover band (label left, balance + figures right), full-width ledger, then entradas | saidas | anotacoes; phone: stacked, ledger scrolls with sticky names */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141d);--ink:light-dark(#15171c,#e9edf4);--mute:light-dark(#5b6270,#9ca5b4);--cover:light-dark(#1f4fbf,#17326f);--label:light-dark(#ffffff,#1a2335);--rule:light-dark(#d3e2f7,#25334d);--margin:light-dark(#e2574c,#c9524a);--blue:light-dark(#1f56c9,#86adff);--onblue:light-dark(#ffffff,#0b1222);--bluefill:light-dark(#e7efff,#1b2b4c);--red:light-dark(#c8253a,#ff8592);--panel:light-dark(#f4f7fc,#151c29);--line:light-dark(#b9c3d3,#3a475e);--field:light-dark(#ffffff,#0f141d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:72px}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.cover{background:var(--cover);color:#fff}
+.cover .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.tag{background:var(--label);color:var(--ink);border-radius:14px;padding:18px 22px 16px;box-shadow:0 3px 0 rgba(0,0,0,.18);max-width:460px}
+.tag h1{font:700 clamp(34px,5vw,50px)/1.05 Kalam,cursive;color:var(--ink)}
+.tag p{margin:8px 0 0;padding-top:8px;border-top:2px solid var(--rule);color:var(--mute);font-size:15px}
+.money{display:grid;gap:14px}
+.saldo span{display:block;font-size:15px;opacity:.85}
+.saldo strong{display:block;font:700 clamp(42px,7vw,68px)/1 Kalam,cursive;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:0}
+.figs div{border-top:1px solid rgba(255,255,255,.35);padding-top:6px}
+.figs dt{font-size:13px;opacity:.85}
+.figs dd{margin:0;font-weight:700;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.add{display:flex;gap:8px;flex:1 1 340px}
+.add input{flex:1}
+input,textarea{font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px;min-height:44px}
+textarea{padding:10px 12px;resize:vertical;width:100%}
+input[type=search]{flex:0 1 200px}
+.btn,.pri,.ghost,.danger,.seg button{min-height:44px;border-radius:10px;padding:0 16px;font-weight:600;border:1.5px solid var(--line);background:var(--field);white-space:nowrap}
+.pri{background:var(--cover);border-color:var(--cover);color:#fff}
+.danger{border-color:var(--red);color:var(--red);background:transparent}
+.ghost{background:transparent}
+.btn:hover,.ghost:hover,.seg button:hover{background:var(--panel)}
+.pri:hover{filter:brightness(1.1)}
+.seg{display:flex}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:10px 0 0 10px}
+.seg button:last-child{border-radius:0 10px 10px 0;margin-left:-1.5px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sample{margin:0 0 12px;font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sample button{background:none;border:0;color:var(--blue);font-weight:600;text-decoration:underline;padding:8px 0;min-height:auto}
+.scroll{overflow-x:auto}
+.ledger{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+.ledger th,.ledger td{border-bottom:1px solid var(--rule);padding:4px 3px;text-align:center;font-weight:500}
+.ledger thead th{font-size:14px;color:var(--mute);padding-block:8px;white-space:nowrap}
+.ledger thead th small{font-size:13px;opacity:.7;margin-left:1px}
+.ledger thead th.cur{color:var(--blue);font-weight:700}
+.ledger .nm{position:sticky;left:0;z-index:1;background:var(--bg);text-align:left;border-right:2px solid var(--margin);min-width:150px;max-width:230px;padding-right:10px}
+.ledger .num{text-align:right;white-space:nowrap;padding-inline:10px 4px;font-weight:600}
+.ledger td.neg{color:var(--red)}
+.ledger td.ok{color:var(--mute);font-weight:500}
+.who{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;padding:4px 2px;font-weight:600;border-radius:8px}
+.who:hover{background:var(--panel)}
+.who .obs{display:block;font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c{width:100%;min-width:52px;height:44px;border-radius:9px;border:1.5px dashed var(--rule);background:transparent;font-weight:700;font-size:14px}
+.c.pd{background:var(--blue);border:1.5px solid var(--blue);color:var(--onblue)}
+.c.pt{background:var(--bluefill);border:1.5px solid var(--blue);color:var(--blue)}
+.c.due{border-color:var(--red);color:var(--red)}
+.c:hover{transform:translateY(-1px);box-shadow:0 2px 0 var(--line)}
+.ledger tfoot td,.ledger tfoot th{border-bottom:0;font-size:14px;color:var(--mute);padding-top:10px}
+.ledger tfoot .num{color:var(--ink)}
+.empty{color:var(--mute);padding:22px 4px;text-align:left}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px dashed var(--rule)}
+.legend .pd{background:var(--blue);border:1.5px solid var(--blue)}
+.legend .pt{background:var(--bluefill);border:1.5px solid var(--blue)}
+.legend .due{border-color:var(--red)}
+.two .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:1100px){.two .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.notes-panel{grid-column:1/-1}}
+.panel{background:var(--panel);border-radius:16px;padding:20px}
+.panel h2{font:700 30px/1.05 Kalam,cursive;margin-bottom:12px}
+.panel h2 span{font:600 16px Figtree,sans-serif;color:var(--mute);margin-left:8px;letter-spacing:0}
+.pform{display:grid;grid-template-columns:minmax(0,1fr) 7em auto;gap:8px;margin-bottom:12px}
+.pform.n{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.pform input[type=date]{grid-column:1/-2}
+.err{color:var(--red);font-size:14px;margin:-4px 0 10px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto 44px;gap:8px;align-items:center;border-top:1px solid var(--rule);min-height:48px}
+.list.notes li{grid-template-columns:3.4em minmax(0,1fr) 44px;align-items:start;padding-top:12px}
+.list .d{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.list .t{overflow-wrap:anywhere}
+.list.notes .t{white-space:pre-wrap;padding-bottom:12px}
+.list .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.list li.empty{display:block;border:0}
+.x{width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:10px;margin-top:-4px}
+.x:hover{color:var(--red);background:var(--bg)}
+.tabs{background:var(--cover);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs button{min-height:46px;padding:0 20px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#fff;opacity:.8;font-weight:600;white-space:nowrap}
+.tabs button:hover{opacity:1;background:rgba(255,255,255,.1)}
+.tabs button[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.cover{padding-bottom:clamp(18px,3vw,36px)}
+.cfg{display:grid;gap:20px}
+.cfg .hint{max-width:70ch}
+.meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(8em,1fr));gap:10px;margin:14px 0}
+.meses input{width:100%}
+.meses .on input{border-color:var(--blue);color:var(--blue);font-weight:700}
+.ledger thead .mv{display:block;font-size:13px;color:var(--blue);font-weight:700}
+.aj{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;align-items:end;padding:8px 0 4px}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.fld input,.fld textarea{color:var(--ink);font-weight:400}
+.status{position:fixed;right:16px;bottom:16px;z-index:5;display:flex;gap:6px;align-items:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 14px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.status button{min-height:36px;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700;padding:0 12px}
+.status #stTxt{padding-right:8px}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(8,12,22,.55);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);border-radius:18px;padding:22px;width:min(440px,100%);max-height:90vh;overflow:auto;display:grid;gap:14px}
+.sheet h3{font:700 28px/1.1 Kalam,cursive;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.hint,.mini{margin:0;font-size:14px;color:var(--mute)}
+.ro .edit{display:none!important}
+.ro .c,.ro .who{pointer-events:none}
+.notadmin .so-admin{display:none!important}
+.auth{min-height:100vh;min-height:100svh;background:var(--cover);display:grid;place-items:center;padding:24px 16px}
+.auth[hidden]{display:none}
+.auth .card{background:var(--label);color:var(--ink);border-radius:18px;padding:28px 24px 24px;width:min(420px,100%);box-shadow:0 4px 0 rgba(0,0,0,.2);display:grid;gap:14px}
+.auth h1{font:700 clamp(34px,8vw,44px)/1.05 Kalam,cursive}
+.auth .lead{margin:0;color:var(--mute);border-top:2px solid var(--rule);padding-top:10px}
+.auth form{display:grid;gap:12px}
+.auth input{width:100%}
+.auth .pri{width:100%}
+.auth .linkbtn{background:none;border:0;color:var(--blue);font-weight:600;text-decoration:underline;min-height:44px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.hist>li{background:var(--panel);border-radius:14px;padding:14px 16px}
+.hist .hh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:6px}
+.hist .hh strong{font-size:17px}
+.hist .hh span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+.hist ul{margin:0;padding-left:20px}
+.hist li li{overflow-wrap:anywhere}
+.hist .acts{margin-top:10px}
+.users{width:100%;border-collapse:collapse}
+.users th,.users td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.users th{font-size:14px;color:var(--mute);font-weight:600}
+.users .off td{color:var(--mute)}
+.users td:last-child{text-align:right}
+.tagp{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bluefill);color:var(--blue);white-space:nowrap}
+.tagp.off{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.addu{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;align-items:end;margin-top:14px}
+select{font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:0 10px;min-height:44px}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.opt input{min-height:auto;margin-top:4px;width:18px;height:18px}
+.opt b{display:block}
+.opt span{color:var(--mute);font-size:14px}
+.opt:has(input:checked){border-color:var(--blue);background:var(--bluefill)}
+#contaBtn{max-width:14em;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.cover .wrap{grid-template-columns:1fr}.two .wrap{grid-template-columns:1fr}.tag{max-width:none}}
+@media(max-width:600px){.ledger .nm{min-width:120px;max-width:150px}.c{min-width:46px}.pform{grid-template-columns:minmax(0,1fr) 6.5em}.pform button{grid-column:1/-1}.pform input[type=date]{grid-column:1/-1}.modal{place-items:end center;padding:0}.sheet{border-radius:18px 18px 0 0;width:100%}input[type=search]{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){.c:hover{transform:none}}
+</style>
+</head>
+<body>
+<div id="root">
+<div id="auth" class="auth" hidden>
+  <div class="card">
+    <h1>Caixa da turma</h1>
+    <p class="lead" id="authLead">Entre com seu usuário pra continuar.</p>
+    <form id="authForm" autocomplete="on"></form>
+    <p class="err" id="authErr" hidden></p>
+    <button type="button" class="linkbtn" id="authVoltar" data-act="authVoltar" hidden>Ver sem entrar</button>
+  </div>
+</div>
+<div id="app" hidden>
+<header class="cover band">
+  <div class="wrap">
+    <div class="tag">
+      <h1>Caixa da turma</h1>
+      <p id="sub">Controle de mensalidades</p>
+    </div>
+    <div class="money">
+      <div class="saldo"><span>Saldo em caixa</span><strong id="saldo">R$ 0,00</strong></div>
+      <dl class="figs" id="figs"></dl>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Seções"><div class="wrap"><button type="button" data-act="tab" data-t="caixa" aria-current="page">Caixa</button><button type="button" class="edit" data-act="tab" data-t="hist">Histórico</button><button type="button" class="so-admin" data-act="tab" data-t="config">Configurações</button></div></nav>
+<main>
+<div id="tabCaixa">
+<section class="band">
+  <div class="wrap">
+    <div class="bar">
+      <form id="addForm" class="add edit" autocomplete="off">
+        <input id="novoNome" placeholder="Nome do aluno (ou vários, separados por vírgula)" aria-label="Nome do aluno">
+        <button class="pri" type="submit">Adicionar</button>
+      </form>
+      <input id="busca" type="search" placeholder="Buscar aluno" aria-label="Buscar aluno">
+      <div class="seg" role="group" aria-label="Filtro">
+        <button type="button" data-act="filtro" data-f="todos" aria-pressed="true">Todos</button>
+        <button type="button" data-act="filtro" data-f="devendo" aria-pressed="false">Devendo</button>
+      </div>
+      <button type="button" class="ghost" data-act="copiar">Copiar resumo</button>
+    </div>
+    <div class="scroll"><table class="ledger" id="ledger"></table></div>
+    <p class="legend"><span><i class="pd"></i>Pago</span><span><i class="pt"></i>Parcial</span><span><i class="due"></i>Em aberto</span><span><i></i>Ainda não venceu</span><span class="edit">Toque num mês pra registrar o pagamento, ou no nome pra editar e anotar.</span></p>
+  </div>
+</section>
+<section class="band two">
+  <div class="wrap">
+    <div class="panel">
+      <h2>Entradas <span id="totEntradas"></span></h2>
+      <form id="entradaForm" class="pform edit" autocomplete="off">
+        <input id="eDesc" placeholder="De onde veio (rifa, doação…)" aria-label="Descrição da entrada">
+        <input id="eValor" inputmode="decimal" placeholder="R$" aria-label="Valor da entrada">
+        <button class="pri" type="submit">Lançar</button>
+        <input id="eData" type="date" aria-label="Data da entrada">
+      </form>
+      <p class="err" id="eErr" hidden></p>
+      <ul class="list" id="entradas"></ul>
+    </div>
+    <div class="panel">
+      <h2>Saídas <span id="totSaidas"></span></h2>
+      <form id="saidaForm" class="pform edit" autocomplete="off">
+        <input id="sDesc" placeholder="O que foi comprado" aria-label="Descrição da saída">
+        <input id="sValor" inputmode="decimal" placeholder="R$" aria-label="Valor da saída">
+        <button class="pri" type="submit">Lançar</button>
+        <input id="sData" type="date" aria-label="Data da saída">
+      </form>
+      <p class="err" id="sErr" hidden></p>
+      <ul class="list" id="saidas"></ul>
+    </div>
+    <div class="panel notes-panel">
+      <h2>Anotações</h2>
+      <form id="notaForm" class="pform n edit">
+        <textarea id="nTexto" rows="2" placeholder="Combinados, lembretes, recados…" aria-label="Nova anotação"></textarea>
+        <button class="pri" type="submit">Anotar</button>
+      </form>
+      <ul class="list notes" id="notas"></ul>
+    </div>
+  </div>
+</section>
+</div>
+<div id="tabHist" hidden>
+<section class="band">
+  <div class="wrap">
+    <div class="panel">
+      <h2>Histórico de alterações</h2>
+      <p class="hint">Cada salvamento fica registrado com quem fez e quando. <span class="so-admin">Como administrador, você pode restaurar qualquer versão antiga; a restauração também entra no histórico, então nada se perde.</span></p>
+    </div>
+    <ol class="hist" id="hist" style="margin-top:14px"></ol>
+    <p class="acts" style="margin-top:14px"><button type="button" class="btn" id="histMais" data-act="histMais" hidden>Carregar mais</button></p>
+  </div>
+</section>
+</div>
+<div id="tabConfig" hidden>
+<section class="band">
+  <div class="wrap cfg">
+    <div class="panel">
+      <h2>Mensalidade e turma</h2>
+      <form id="ajForm" class="aj" autocomplete="off">
+        <label class="fld">Nome da turma<input id="aTurma"></label>
+        <label class="fld">Mensalidade padrão (R$)<input id="aValor" inputmode="decimal"></label>
+        <label class="fld">Primeiro mês<input id="aIni" type="month" placeholder="2027-02"></label>
+        <label class="fld">Último mês<input id="aFim" type="month" placeholder="2027-12"></label>
+        <button class="pri" type="submit">Salvar</button>
+      </form>
+      <p class="err" id="aErr" hidden></p>
+      <p class="hint">A mensalidade padrão vale pra todo mês que não tiver um valor próprio logo abaixo. Ao mudar, o quanto cada aluno deve é recalculado na hora.</p>
+    </div>
+    <div class="panel">
+      <h2>Valor por mês</h2>
+      <p class="hint">Deixe em branco pra usar a mensalidade padrão. Preencha pra um mês mais caro, um aumento a partir de certo mês, ou 0 num mês sem cobrança (férias, por exemplo).</p>
+      <form id="mesForm" autocomplete="off">
+        <div class="meses" id="meses"></div>
+        <p class="err" id="mvErr" hidden></p>
+        <div class="acts"><button class="pri" type="submit">Salvar valores</button><button type="button" class="ghost" data-act="limparMeses">Voltar todos pro padrão</button></div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Usuários</h2>
+      <p class="hint"><b>Administrador</b> mexe em tudo, inclusive aqui. <b>Pode editar</b> lança pagamentos, entradas, saídas e anotações, mas não muda a mensalidade nem os usuários. <b>Só vê</b> consulta o caixa. Ninguém é apagado: desativar tira o acesso e mantém o nome no histórico.</p>
+      <div class="scroll"><table class="users" id="users"></table></div>
+      <form id="userForm" class="addu" autocomplete="off">
+        <label class="fld">Nome<input id="uNome" maxlength="60"></label>
+        <label class="fld">Usuário (login)<input id="uUsuario" maxlength="32" autocapitalize="off" spellcheck="false"></label>
+        <label class="fld">Papel<select id="uPapel"><option value="editor">Pode editar</option><option value="leitor">Só vê</option><option value="admin">Administrador</option></select></label>
+        <label class="fld">Senha inicial<input id="uSenha" type="password" autocomplete="new-password" minlength="8"></label>
+        <button class="pri" type="submit">Adicionar usuário</button>
+      </form>
+      <p class="err" id="uErr" hidden></p>
+    </div>
+    <div class="panel">
+      <h2>Quem pode ver o caixa</h2>
+      <div class="opts" id="visOpts">
+        <label class="opt"><input type="radio" name="vis" value="login"><div><b>Só quem tem usuário</b><span>Recomendado. A lista de quem deve fica só pra turma que você cadastrar.</span></div></label>
+        <label class="opt"><input type="radio" name="vis" value="publico"><div><b>Qualquer pessoa com o link</b><span>Vê tudo, mas não muda nada. Editar continua exigindo usuário e senha.</span></div></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Backup</h2>
+      <p class="hint">Baixa todos os dados da turma num arquivo .json. Além disso, o histórico guarda as versões anteriores e dá pra restaurar qualquer uma.</p>
+      <p class="acts"><button type="button" class="btn" data-act="backup">Baixar backup (.json)</button></p>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+</div>
+<div class="status" id="status" aria-live="polite" hidden><span id="stTxt">Carregando…</span><button type="button" id="undoBtn" data-act="undo" hidden>Desfazer</button><button type="button" id="contaBtn" data-act="conta">Entrar</button></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><div id="mBody" style="display:grid;gap:14px"></div></div></div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

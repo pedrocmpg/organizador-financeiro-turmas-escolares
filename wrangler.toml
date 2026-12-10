@@ -1,0 +1,9 @@
+name = "caixa-da-turma"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "caixa-db"
+database_id = "COLE_AQUI_O_ID_DO_D1"
+migrations_dir = "migrations"
